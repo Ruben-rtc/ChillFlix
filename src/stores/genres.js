@@ -1,6 +1,6 @@
 /**
  * Liste des genres de films, chargée une seule fois.
- * Tâche FI1 · Ruben
+ * Tâche FI1 · Arthur
  */
 import { defineStore } from 'pinia'
 

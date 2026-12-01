@@ -69,7 +69,7 @@ export async function searchMovies(query, page = 1) {
 
 /**
  * Liste de films sans texte, filtrée et triée par TMDB (/discover/movie).
- * Tâches FI4 et T1 · Ruben
+ * Tâches FI4 · Arthur (filtres) et T1 · Ruben (tri)
  */
 // oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 export async function discoverMovies({ genre, year, sort, page = 1 } = {}) {

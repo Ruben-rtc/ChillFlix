@@ -1,7 +1,7 @@
 <script>
 /**
  * DetailBreadcrumb — Accueil > Résultats > Titre du film, + bouton Retour.
- * Tâche M4 · Arthur
+ * Tâche M4 · Sellé
  *
  * Props : title
  * TODO M4 : « Résultats » ramène à la dernière recherche (filtres conservés) ; Retour = this.$router.back().

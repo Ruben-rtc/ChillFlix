@@ -1,7 +1,7 @@
 <script>
 /**
  * CastCarousel — acteurs du film (photo, nom, rôle), dans un BaseCarousel. Non cliquables.
- * Tâche M8 · Sellé
+ * Tâche M8 · Ruben
  *
  * Props : cast = [{ id, name, character, profilePath }]
  */
