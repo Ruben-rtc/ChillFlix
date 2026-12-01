@@ -10,6 +10,9 @@ export const useGenresStore = defineStore('genres', {
   }),
 
   getters: {
+    // Donne le nom d'un genre à partir de son id : nameById(878) → 'Science-Fiction'.
+    // Number(id) : l'id peut arriver en texte depuis l'URL ('878').
+    // ?.name ?? '' : si le genre n'est pas trouvé, on renvoie un texte vide
     nameById: (state) => (id) => state.list.find((g) => g.id === Number(id))?.name ?? '',
   },
 

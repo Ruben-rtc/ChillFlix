@@ -1,9 +1,14 @@
 <script>
+/**
+ * App — composant racine : le header, la page de l'adresse actuelle, puis le footer.
+ */
 import AppHeader from '@/components/layout/AppHeader.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'App',
+  // components : les composants utilisés dans le template (obligatoire en Options API)
   components: { AppHeader, AppFooter },
 }
 </script>

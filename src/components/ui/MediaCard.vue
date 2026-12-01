@@ -9,14 +9,18 @@ import { tmdbImage } from '@/utils/image'
 import noPoster from '@/assets/no-poster.svg'
 
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'MediaCard',
 
+  // props : les données reçues du composant parent (on les lit, on ne les modifie pas)
+  // ici : le film à afficher (envoyé par ResultsGrid ou le carrousel des recommandations)
   props: {
     item: { type: Object, required: true },
   },
 
+  // computed : des valeurs calculées à partir d'autres données, recalculées automatiquement
   computed: {
-    // Adresse de l'affiche, ou image par défaut s'il n'y en a pas
+    // Adresse de l'affiche, ou image par défaut s'il n'y en a pas (?? noPoster)
     poster() {
       return tmdbImage(this.item.posterPath) ?? noPoster
     },

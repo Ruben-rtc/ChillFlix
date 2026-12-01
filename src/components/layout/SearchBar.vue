@@ -7,30 +7,36 @@
  * champ prérempli avec le q de l'adresse.
  */
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'SearchBar',
 
-  // Les données du composant : le texte tapé dans le champ
+  // data : les variables du composant ; quand elles changent, l'affichage se met à jour
+  // ici : le texte tapé dans le champ (relié par v-model)
   data() {
     return {
       searchText: '',
     }
   },
 
-  // Surveille le q de l'adresse pour préremplir le champ
+  // watch : surveille une valeur et exécute du code quand elle change
+  // Surveille le q de l'adresse pour préremplir le champ (lien partagé, F5, bouton Retour)
   watch: {
     '$route.query.q': {
       handler(nouveauQ) {
+        // ?? '' : s'il n'y a pas de q dans l'adresse, le champ est vide
         this.searchText = nouveauQ ?? ''
       },
-      immediate: true, // aussi au chargement de la page
+      immediate: true, // aussi au chargement de la page, pas seulement aux changements
     },
   },
 
-  // Les fonctions du composant
+  // methods : les fonctions du composant, appelées depuis le template (@click, @submit…)
   methods: {
+    /** Appelée quand on appuie sur Entrée dans le champ (@submit.prevent du formulaire). */
     onSubmit() {
       const query = this.searchText.trim() // enlève les espaces au début et à la fin
       if (!query) return // champ vide : on ne fait rien
+      // Va sur la page de résultats avec le texte dans l'adresse : /recherche?q=dune
       this.$router.push({ path: '/recherche', query: { q: query } })
     },
   },

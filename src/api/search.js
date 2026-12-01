@@ -25,13 +25,16 @@ const MAX_PAGES = 500
  * @returns {MovieCard}
  */
 export function toMovieCard(movie) {
+  // ?? '' : si TMDB ne donne pas de date, on met un texte vide (évite une erreur avec slice)
   const releaseDate = movie.release_date ?? ''
 
+  // On renomme les champs de TMDB (poster_path…) avec nos noms (posterPath…)
+  // et on met une valeur par défaut quand une info manque
   return {
     id: movie.id,
     type: 'movie',
     title: movie.title,
-    year: releaseDate.slice(0, 4),
+    year: releaseDate.slice(0, 4), // '2021-09-15' → '2021' (les 4 premiers caractères)
     posterPath: movie.poster_path ?? null,
     rating: movie.vote_average ?? 0,
     voteCount: movie.vote_count ?? 0,
@@ -49,21 +52,24 @@ export function toMovieCard(movie) {
  * @returns {Promise<{ results: MovieCard[], totalResults: number, totalPages: number }>}
  */
 export async function searchMovies(query, page = 1) {
+  // Texte sans les espaces au début et à la fin ('' si query n'existe pas)
   const text = (query ?? '').trim()
 
-  // Pas de texte : inutile d'appeler TMDB.
+  // Pas de texte : inutile d'appeler TMDB, on renvoie une liste vide
   if (!text) {
     return { results: [], totalResults: 0, totalPages: 0 }
   }
 
+  // Appel à TMDB : await attend la réponse avant de continuer.
+  // { data } récupère directement la partie « data » de la réponse d'axios
   const { data } = await tmdb.get('/search/movie', {
-    params: { query: text, page },
+    params: { query: text, page }, // devient ?query=dune&page=1 dans l'adresse
   })
 
   return {
-    results: data.results.map(toMovieCard),
+    results: data.results.map(toMovieCard), // chaque film TMDB → format commun
     totalResults: data.total_results,
-    totalPages: Math.min(data.total_pages, MAX_PAGES),
+    totalPages: Math.min(data.total_pages, MAX_PAGES), // jamais plus de 500 pages
   }
 }
 

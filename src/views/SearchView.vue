@@ -16,8 +16,11 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import ErrorState from '@/components/ui/ErrorState.vue'
 
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'SearchView',
 
+  // components : les composants utilisés dans le template (obligatoire en Options API)
+  // ici : les morceaux de la page
   components: {
     ResultsHeader,
     SearchFilters,
@@ -28,40 +31,51 @@ export default {
     ErrorState,
   },
 
+  // computed : des valeurs calculées à partir d'autres données, recalculées automatiquement
   computed: {
     ...mapStores(useSearchStore), // donne this.searchStore
   },
 
-  // l'option' watch surveille l'adresse du navigateur, il surveille ce qu'il y a après le ? dans l'adresse
+  // watch : surveille une valeur et exécute du code quand elle change
+  // L'option watch surveille l'adresse du navigateur : ce qu'il y a après le ? (q, page…)
+  // Tâche R3 · Ruben
   watch: {
     '$route.query': {
       handler(newQuery) {
-        // 1. Le texte cherché (vide si il n'y a pas de q dans l'adresse)
-        this.searchStore.query = newQuery.q ?? '' // ?? si ça n'existe pas, alors pas de texte dans la barre de recherche
+        // 1. Le texte cherché : ?? '' → s'il n'y a pas de q dans l'adresse, on met un texte vide
+        this.searchStore.query = newQuery.q ?? ''
 
-        // 2. La page en nombre (1 s'il n'y a en a pas)
-        this.searchStore.page = Number(newQuery.page) || 1 // transforme la page de l'adresse en nombre. Si ce n'est pas un nombre valide, ou s'il n'y a pas de page, prends 1
+        // 2. La page en nombre : dans l'adresse c'est du texte ('2').
+        //    || 1 → si ce n'est pas un nombre valide, ou s'il n'y a pas de page, on prend 1
+        this.searchStore.page = Number(newQuery.page) || 1
 
-        // 3. Recherche vide : on ne fait rien
-        if (!this.searchStore.query) return
+        // 3. Recherche vide (ex. clic sur le logo) : on efface les anciens résultats et on s'arrête.
+        //    Les films populaires à la place viendront avec FI4 (sprint 3).
+        if (!this.searchStore.query) {
+          this.searchStore.results = []
+          this.searchStore.totalResults = 0
+          this.searchStore.totalPages = 0
+          this.searchStore.error = null // efface aussi une éventuelle ancienne erreur
+          return
+        }
 
-        // 4. Sinon : on charge les films
+        // 4. Sinon : on charge les films (action du store)
         this.searchStore.fetchResults()
       },
       immediate: true, // Vue exécute le handler une première fois quand la page se crée
     },
   },
 
-  // appeler this.searchStore.fetchResults(), et recommencer à chaque changement de l'URL
-  // (option watch sur '$route.query', avec immediate: true).
-
+  // methods : les fonctions du composant, appelées depuis le template (@click, @submit…)
   methods: {
     /**
-     * Tâche R8 · Arthur — appelé par BasePagination quand on clique sur une page.
+     * Appelée par BasePagination quand on clique sur une page.
+     * Tâche R8 · Arthur
      * On change seulement « page » dans l'URL et on garde le reste (q, genre, annee, tri).
-     * C'est R3 qui voit le changement d'URL et recharge les résultats.
+     * C'est le watch ci-dessus qui voit le changement d'URL et recharge les résultats.
      */
     async onPageChange(page) {
+      // ...this.$route.query copie les paramètres actuels, puis on remplace seulement page
       await this.$router.push({ query: { ...this.$route.query, page: page } })
 
       // Remonter en haut pour voir les premiers résultats de la nouvelle page

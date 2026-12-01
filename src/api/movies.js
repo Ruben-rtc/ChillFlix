@@ -30,12 +30,15 @@ const MAX_CAST = 15
  * @returns {string|null} clé YouTube, ou null s'il n'y en a pas
  */
 function findTrailerKey(videos) {
+  // On parcourt les vidéos une par une
   for (let i = 0; i < videos.length; i++) {
     const video = videos[i]
+    // On garde la première qui est une bande-annonce (pas un teaser…) hébergée sur YouTube
     if (video.type === 'Trailer' && video.site === 'YouTube') {
-      return video.key
+      return video.key // la clé YouTube, ex. 'n9xhJrPXop4'
     }
   }
+  // Aucune bande-annonce trouvée
   return null
 }
 
@@ -43,6 +46,7 @@ function findTrailerKey(videos) {
  * Transforme un acteur de TMDB (credits.cast) dans le format de la fiche.
  */
 function toCastMember(person) {
+  // Seulement les infos utiles au carrousel, avec nos noms de champs
   return {
     id: person.id,
     name: person.name,
@@ -52,6 +56,7 @@ function toCastMember(person) {
 }
 
 /**
+ * Récupère toute la fiche d'un film et la transforme au format MovieDetail.
  * Tâche M1 · Arthur
  * Appel : /movie/{id}?append_to_response=credits,videos,recommendations
  * @param {number|string} id  id TMDB du film (ex. 438631 pour Dune)
@@ -88,6 +93,7 @@ export async function getMovie(id) {
     title: data.title,
     year: releaseDate.slice(0, 4),
     runtime: data.runtime || null, // TMDB renvoie 0 quand la durée est inconnue
+    // [{ id: 878, name: 'Science-Fiction' }, …] → ['Science-Fiction', …]
     genres: genres.map(function (genre) {
       return genre.name
     }),
@@ -97,8 +103,8 @@ export async function getMovie(id) {
     posterPath: data.poster_path ?? null,
     backdropPath: data.backdrop_path ?? null,
     releaseDate: releaseDate,
-    cast: cast.slice(0, MAX_CAST).map(toCastMember),
+    cast: cast.slice(0, MAX_CAST).map(toCastMember), // les 15 premiers acteurs seulement
     trailerKey: trailerKey,
-    recommendations: recommendations.map(toMovieCard),
+    recommendations: recommendations.map(toMovieCard), // même format que les cartes de la grille
   }
 }

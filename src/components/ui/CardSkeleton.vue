@@ -4,6 +4,7 @@
  * Tâche R6 · Sellé
  */
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'CardSkeleton',
 }
 </script>

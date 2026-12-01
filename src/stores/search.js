@@ -9,42 +9,52 @@ import { defineStore } from 'pinia'
 import { searchMovies } from '@/api/search'
 
 export const useSearchStore = defineStore('search', {
+  // STATE : les données partagées (comme data() dans un composant)
   state: () => ({
-    query: '',
+    query: '', // texte recherché, ex. 'dune'
     genre: null, // id TMDB du genre, ex. 878
     year: null, // ex. 2021
     sort: null, // null = défaut (pertinence avec texte, popularité sans texte)
-    page: 1,
-    // TODO R3 : remplacer les fausses données par [] quand fetchResults marche
-    results: [],
-    totalResults: 0,
-    totalPages: 0,
-    loading: false,
-    error: null,
+    page: 1, // page de résultats affichée
+    results: [], // films de la page (format commun MovieCard)
+    totalResults: 0, // nombre total de films trouvés
+    totalPages: 0, // nombre total de pages
+    loading: false, // true pendant l'appel à TMDB (affiche les squelettes)
+    error: null, // message d'erreur si l'appel échoue (affiche ErrorState)
   }),
 
+  // GETTERS : des valeurs calculées à partir du state (comme computed)
   getters: {
+    // true s'il y a au moins un filtre (genre ou année) : sert à afficher « Tout effacer »
     hasFilters: (state) => state.genre !== null || state.year !== null,
   },
 
+  // ACTIONS : les fonctions du store (comme methods). Dans une action, this = le store
   actions: {
+    /**
+     * Charge les films correspondant à query et page, et les range dans le store.
+     * Appelée par SearchView à chaque changement de l'adresse.
+     * Tâche R3 · Ruben
+     */
     async fetchResults() {
+      // Début du chargement : on efface l'ancienne erreur
       this.loading = true
       this.error = null
 
+      // try : on essaie l'appel ; si une erreur arrive, on passe dans catch
       try {
-        // Appel à TMDB : on attend la réponse avant de continuer
-        const response = await searchMovies(this.query, this.page) //Action Pinia, l'état s'apelle this avec les 2 arguments de la fonction
+        // Appel à TMDB avec le texte et la page du store : on attend la réponse avant de continuer
+        const response = await searchMovies(this.query, this.page)
 
-        // ranger la réponse dans le store
+        // On range la réponse dans le store : les composants se mettent à jour tout seuls
         this.results = response.results
         this.totalResults = response.totalResults
         this.totalPages = response.totalPages
       } catch (e) {
-        // attraper l'erreur, on garde le message pour ErrorState
+        // On attrape l'erreur (wifi coupé, mauvais jeton…) et on garde le message pour ErrorState
         this.error = e.message
       } finally {
-        // Dans tous les cas le chargement est terminé
+        // finally : dans tous les cas (réussite ou erreur), le chargement est terminé
         this.loading = false
       }
     },

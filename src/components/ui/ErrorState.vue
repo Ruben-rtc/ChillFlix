@@ -7,12 +7,18 @@
  * Props : message (détail technique, facultatif) — Événement : retry
  */
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'ErrorState',
+  // props : les données reçues du composant parent (on les lit, on ne les modifie pas)
   props: {
-    message: { type: String, default: '' },
+    message: { type: String, default: '' }, // ex. « Network Error »
   },
+  // emits : les événements que ce composant envoie à son parent avec this.$emit
+  // ici : « retry » quand on clique sur « Réessayer »
   emits: ['retry'],
+  // methods : les fonctions du composant, appelées depuis le template (@click, @submit…)
   methods: {
+    /** Clic sur « Réessayer » : on prévient SearchView, qui relance la recherche. */
     onRetryClick() {
       this.$emit('retry')
     },
