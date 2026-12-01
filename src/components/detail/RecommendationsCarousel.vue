@@ -1,7 +1,7 @@
 <script>
 /**
  * RecommendationsCarousel — films recommandés, en MediaCard dans un BaseCarousel.
- * Tâche M8 · Sellé
+ * Tâche M8 · Ruben
  *
  * Props : movies (MovieCard[])
  * TODO M8 : ne rien afficher si la liste est vide.

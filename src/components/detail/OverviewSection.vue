@@ -1,7 +1,7 @@
 <script>
 /**
  * OverviewSection — infos détaillées : date de sortie, durée, genres, note et votes.
- * Tâche M6 · Arthur
+ * Tâche M6 · Sellé
  *
  * Props : movie (MovieDetail)
  */

@@ -1,7 +1,7 @@
 <script>
 /**
  * TrailerPlayer — bande-annonce YouTube intégrée (16:9), ou message s'il n'y en a pas.
- * Tâche M6 · Arthur
+ * Tâche M6 · Sellé
  *
  * Props : trailerKey (clé YouTube ou null)
  * TODO M6 : <iframe :src="`https://www.youtube-nocookie.com/embed/${trailerKey}`" title="Bande-annonce" allowfullscreen>

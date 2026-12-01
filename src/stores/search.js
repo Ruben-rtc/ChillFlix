@@ -3,7 +3,7 @@
  * SearchFilters écrit dedans, ResultsGrid / ResultsHeader / BasePagination lisent dedans.
  * Règle : l'URL (/recherche?q=dune&genre=878&annee=2021&tri=rating&page=2) est la source de vérité,
  * SearchView copie l'URL dans ce store puis appelle fetchResults().
- * Tâche F5 · Ruben (forme du store) — R3, FI4, T1/T2 pour les actions.
+ * Tâche F5 · Ruben (forme du store) — R3 · Ruben, FI4 · Arthur, T1/T2 · Ruben pour les actions.
  */
 import { defineStore } from 'pinia'
 import { searchMovies } from '@/api/search'
@@ -49,7 +49,7 @@ export const useSearchStore = defineStore('search', {
       }
     },
 
-    /** Tâche FI4 · Ruben — appelé par « Tout effacer » et « Réinitialiser les filtres » */
+    /** Tâche FI4 · Arthur — appelé par « Tout effacer » et « Réinitialiser les filtres » */
     resetFilters() {
       // TODO FI4 : retirer genre et année de l'URL (router.push), ce qui relancera la recherche
     },

@@ -14,10 +14,6 @@ export default {
 }
 </script>
 
-/** * AppHeader — barre du haut, collée en haut au défilement (72 px). * Tâche F4 · Sellé * * Logo
-ChillFlix à gauche (lien vers '/'), emplacement de la recherche au centre, * bouton rond « Mon
-compte » (décoratif) à droite. Pas de lien « Ma collection ». */
-
 <template>
   <header class="app-header">
     <div class="container app-header__inner">
