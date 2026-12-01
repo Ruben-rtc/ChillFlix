@@ -18,16 +18,87 @@
  * @property {string|null} trailerKey     clé YouTube de la bande-annonce
  * @property {import('./search').MovieCard[]} recommendations
  */
-// oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 import { tmdb } from './tmdb'
+import { toMovieCard } from './search'
+
+/** Nombre d'acteurs gardés pour le carrousel « Distribution ». */
+const MAX_CAST = 15
+
+/**
+ * Cherche la bande-annonce YouTube dans une liste de vidéos TMDB.
+ * @param {{ type: string, site: string, key: string }[]} videos
+ * @returns {string|null} clé YouTube, ou null s'il n'y en a pas
+ */
+function findTrailerKey(videos) {
+  for (let i = 0; i < videos.length; i++) {
+    const video = videos[i]
+    if (video.type === 'Trailer' && video.site === 'YouTube') {
+      return video.key
+    }
+  }
+  return null
+}
+
+/**
+ * Transforme un acteur de TMDB (credits.cast) dans le format de la fiche.
+ */
+function toCastMember(person) {
+  return {
+    id: person.id,
+    name: person.name,
+    character: person.character ?? '',
+    profilePath: person.profile_path ?? null,
+  }
+}
 
 /**
  * Tâche M1 · Arthur
  * Appel : /movie/{id}?append_to_response=credits,videos,recommendations
+ * @param {number|string} id  id TMDB du film (ex. 438631 pour Dune)
  * @returns {Promise<MovieDetail>}
  */
-// oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 export async function getMovie(id) {
-  // TODO M1 : appeler tmdb, puis transformer la réponse au format MovieDetail
-  throw new Error('getMovie : tâche M1 pas encore faite')
+  // 1. Un seul appel pour la fiche, la distribution, les vidéos et les recommandations
+  const response = await tmdb.get(`/movie/${id}`, {
+    params: { append_to_response: 'credits,videos,recommendations' },
+  })
+  const data = response.data
+
+  // 2. Bande-annonce : d'abord en français…
+  const frenchVideos = data.videos?.results ?? []
+  let trailerKey = findTrailerKey(frenchVideos)
+
+  // 3. … sinon en anglais (beaucoup de bandes-annonces n'existent qu'en anglais)
+  if (trailerKey === null) {
+    const englishResponse = await tmdb.get(`/movie/${id}/videos`, {
+      params: { language: 'en-US' },
+    })
+    const englishVideos = englishResponse.data.results ?? []
+    trailerKey = findTrailerKey(englishVideos)
+  }
+
+  // 4. Transformation au format MovieDetail
+  const releaseDate = data.release_date ?? ''
+  const genres = data.genres ?? []
+  const cast = data.credits?.cast ?? []
+  const recommendations = data.recommendations?.results ?? []
+
+  return {
+    id: data.id,
+    title: data.title,
+    year: releaseDate.slice(0, 4),
+    runtime: data.runtime || null, // TMDB renvoie 0 quand la durée est inconnue
+    genres: genres.map(function (genre) {
+      return genre.name
+    }),
+    overview: data.overview ?? '',
+    rating: data.vote_average ?? 0,
+    voteCount: data.vote_count ?? 0,
+    posterPath: data.poster_path ?? null,
+    backdropPath: data.backdrop_path ?? null,
+    releaseDate: releaseDate,
+    cast: cast.slice(0, MAX_CAST).map(toCastMember),
+    trailerKey: trailerKey,
+    recommendations: recommendations.map(toMovieCard),
+  }
 }
