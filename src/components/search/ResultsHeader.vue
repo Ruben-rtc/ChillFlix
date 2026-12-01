@@ -9,16 +9,18 @@ import { mapState } from 'pinia'
 import { useSearchStore } from '@/stores/search'
 
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'ResultsHeader',
+  // computed : des valeurs calculées à partir d'autres données, recalculées automatiquement
   computed: {
-    // Lit query et totalResults dans le store : this.query, this.totalResults
+    // mapState lit query et totalResults dans le store : this.query, this.totalResults
     ...mapState(useSearchStore, ['query', 'totalResults']),
 
-    // « 1 film », « 42 films », « 12’345 films » (0 et 1 au singulier en français)
+    // Texte du compteur : « 1 film », « 42 films », « 12’345 films » (0 et 1 au singulier)
     countLabel() {
       const n = this.totalResults
-      const word = n > 1 ? 'films' : 'film'
-      return `${n.toLocaleString('fr-CH')} ${word}`
+      const word = n > 1 ? 'films' : 'film' // condition ? si vrai : si faux
+      return `${n.toLocaleString('fr-CH')} ${word}` // toLocaleString ajoute le séparateur des milliers
     },
   },
 }

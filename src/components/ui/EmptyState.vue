@@ -7,9 +7,14 @@
  * Événement : reset
  */
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'EmptyState',
+  // emits : les événements que ce composant envoie à son parent avec this.$emit
+  // ici : « reset » quand on clique sur le bouton
   emits: ['reset'],
+  // methods : les fonctions du composant, appelées depuis le template (@click, @submit…)
   methods: {
+    /** Clic sur « Réinitialiser les filtres » : on prévient SearchView, qui s'en occupe. */
     onResetClick() {
       this.$emit('reset')
     },

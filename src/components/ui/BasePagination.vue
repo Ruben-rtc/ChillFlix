@@ -6,15 +6,21 @@
  * Props : page, totalPages — Événement : change(nouvellePage)
  */
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'BasePagination',
 
+  // props : les données reçues du composant parent (on les lit, on ne les modifie pas)
+  // ici : la page affichée et le nombre total de pages
   props: {
     page: { type: Number, required: true },
     totalPages: { type: Number, required: true },
   },
 
+  // emits : les événements que ce composant envoie à son parent avec this.$emit
+  // ici : « change » quand on choisit une page
   emits: ['change'],
 
+  // computed : des valeurs calculées à partir d'autres données, recalculées automatiquement
   computed: {
     /**
      * Numéros à afficher : toujours la première et la dernière page,
@@ -77,10 +83,15 @@ export default {
     },
   },
 
+  // methods : les fonctions du composant, appelées depuis le template (@click, @submit…)
   methods: {
+    /**
+     * Demande au parent (SearchView) d'aller à la page n.
+     * On ne fait rien si la page n'existe pas ou si c'est déjà la page affichée.
+     */
     goTo(n) {
       if (n < 1 || n > this.totalPages || n === this.page) return
-      this.$emit('change', n)
+      this.$emit('change', n) // envoie l'événement « change » avec le numéro de page
     },
 
     /** Vrai si ce numéro est la page affichée. */

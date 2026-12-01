@@ -4,10 +4,13 @@
  * Tâche F4 · Sellé
  * Règles du logo : https://www.themoviedb.org/about/logos-attribution
  */
+// Vite transforme l'import d'une image en son adresse, utilisable dans <img :src>
 import tmdbLogo from '@/assets/tmdb-logo.svg'
 
 export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
   name: 'AppFooter',
+  // data : les variables du composant ; quand elles changent, l'affichage se met à jour
   data() {
     return {
       tmdbLogo, // adresse de l'image, utilisée dans <img :src="tmdbLogo">
