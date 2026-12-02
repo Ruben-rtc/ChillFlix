@@ -25,6 +25,7 @@ export default {
     return {
       atStart: true, // au début : pas de flèche gauche
       atEnd: true, // à la fin (ou tout tient dans la largeur) : pas de flèche droite
+      partial: [], // positions (index) des cases coupées au bord : ni zoom ni clic sur elles (ordi)
     }
   },
 
@@ -53,36 +54,65 @@ export default {
   // methods : les fonctions du composant, appelées depuis le template (@click, @scroll…)
   methods: {
     /**
-     * Calcule de combien de pixels avancer pour passer à la « page » suivante, comme Netflix :
-     * on saute toutes les cases entièrement visibles, la case coupée devient la première.
+     * Mesures de la rangée, lues dans la page et le CSS :
+     * step = une case + son espace, pad = petite marge de côté de la rangée (place pour le zoom),
+     * peek = place laissée à gauche pour le bout du film d'avant,
+     * perPage = combien de cases entières tiennent à côté de ce bout (au moins 1).
      */
-    pageWidth() {
+    measure() {
       const track = this.$refs.track // la rangée
       const item = track.firstElementChild // la première case (toutes font la même largeur)
-      if (!track || !item) return 0 // sécurité : la rangée ou la première case n'existe pas (encore)
-
-      // gap = l'espace entre deux cases (lu dans le CSS, 24 px ordi / 16 px mobile)
-      const gap = parseFloat(getComputedStyle(track).columnGap) || 0
-      // step = une case + son espace
+      const style = getComputedStyle(track)
+      const gap = parseFloat(style.columnGap) || 0 // espace entre deux cases (CSS gap)
       const step = item.offsetWidth + gap
-      // perPage = combien de cases entières tiennent dans la largeur visible (au moins 1)
-      const perPage = Math.max(1, Math.floor((track.clientWidth + gap) / step))
-
-      return perPage * step
+      const pad = parseFloat(style.paddingLeft) || 0 // padding de côté du CSS
+      const peek = parseFloat(style.scrollPaddingLeft) || 0 // scroll-padding-left du CSS
+      const perPage = Math.max(1, Math.floor((track.clientWidth - peek - pad + gap) / step))
+      return { step, pad, peek, perPage }
     },
 
-    /** Flèche gauche : recule d'une page (toutes les cases visibles). */
-    scrollPrev() {
-      this.$refs.track.scrollBy({ left: -this.pageWidth(), behavior: 'smooth' })
-    },
-
-    /** Flèche droite : avance d'une page (toutes les cases visibles). */
-    scrollNext() {
-      this.$refs.track.scrollBy({ left: this.pageWidth(), behavior: 'smooth' })
+    /** Position (index) de la première case entière visible (0 au début de la rangée). */
+    firstIndex() {
+      const { step, pad, peek } = this.measure()
+      const scrolled = this.$refs.track.scrollLeft
+      return scrolled <= 0 ? 0 : Math.round((scrolled + peek - pad) / step)
     },
 
     /**
-     * Regarde où en est le défilement et met à jour atStart / atEnd.
+     * Fait défiler pour que la case n° index soit la première entière, avec le bout du film
+     * d'avant visible à gauche (sous la flèche), comme Netflix. Index 0 = tout au début.
+     */
+    scrollToIndex(index) {
+      const { step, pad, peek } = this.measure()
+      const left = index <= 0 ? 0 : index * step + pad - peek
+      this.$refs.track.scrollTo({ left, behavior: 'smooth' })
+    },
+
+    /** Flèche gauche : recule d'une page (autant de cases qu'il en tient en entier). */
+    scrollPrev() {
+      if (!this.$refs.track?.firstElementChild) return // sécurité : rangée vide
+      const index = this.firstIndex() - this.measure().perPage
+      // Si on arrive à la 1re ou 2e case, on revient tout au début (pas de mini-page d'une case)
+      this.scrollToIndex(index <= 1 ? 0 : index)
+    },
+
+    /** Flèche droite : avance d'une page ; la case coupée à droite devient la première. */
+    scrollNext() {
+      if (!this.$refs.track?.firstElementChild) return // sécurité : rangée vide
+      const first = this.firstIndex()
+      // La première case coupée à droite = la première de partial qui vient après les cases entières
+      let index = first + this.measure().perPage
+      for (let i = 0; i < this.partial.length; i++) {
+        if (this.partial[i] > first) {
+          index = this.partial[i]
+          break
+        }
+      }
+      this.scrollToIndex(index)
+    },
+
+    /**
+     * Regarde où en est le défilement et met à jour atStart, atEnd et les cases coupées (partial).
      * Appelée au chargement, à chaque défilement (@scroll) et quand la fenêtre change de taille.
      */
     updateArrows() {
@@ -94,6 +124,22 @@ export default {
       // scrollWidth = largeur totale de toutes les cases ; on est à la fin quand
       // ce qu'on a défilé + ce qu'on voit = tout (le - 1 évite les erreurs d'arrondi)
       this.atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1
+
+      // Quelles cases ne sont pas en entier entre les lignes de la page ? On compare leurs
+      // positions à l'écran (getBoundingClientRect) avec la rangée, sans sa marge de côté
+      const box = track.getBoundingClientRect()
+      const { pad } = this.measure()
+      const left = box.left + pad
+      const right = box.right - pad
+      const partial = []
+      for (let i = 0; i < track.children.length; i++) {
+        const item = track.children[i].getBoundingClientRect()
+        // Coupée si elle dépasse à gauche ou à droite (le 1 px évite les erreurs d'arrondi)
+        if (item.left < left - 1 || item.right > right + 1) {
+          partial.push(i)
+        }
+      }
+      this.partial = partial
     },
   },
 }
@@ -132,8 +178,14 @@ export default {
       <!-- Une case par élément de la liste : v-for répète cette div pour chaque item de items
            (item = l'élément, index = sa position 0, 1, 2…).
            :key donne un identifiant unique à chaque case pour que Vue s'y retrouve quand la liste change :
-           l'id TMDB, ou la position (index) s'il n'y a pas d'id. -->
-      <div v-for="(item, index) in items" :key="item.id ?? index" class="carousel__item">
+           l'id TMDB, ou la position (index) s'il n'y a pas d'id.
+           :class ajoute la classe carousel__item--partial seulement si la case est coupée au bord. -->
+      <div
+        v-for="(item, index) in items"
+        :key="item.id ?? index"
+        class="carousel__item"
+        :class="{ 'carousel__item--partial': partial.includes(index) }"
+      >
         <!-- Le contenu de la case : c'est le parent qui décide (acteur ou film) -->
         <slot :item="item" />
       </div>
@@ -178,8 +230,14 @@ export default {
   scroll-snap-type: x mandatory; /* lorsque le défilement s'arrête, il « s'aimante » au début d'une case */
   scroll-behavior: smooth; /* défilement en douceur (utile pour les flèches) */
   scrollbar-width: none; /* cache la barre de défilement grise */
-  padding-block: 16px;
-  margin-block: -16px; /* remonte le padding pour que la rangée touche le haut et le bas du cadre */
+  /* Un peu de place tout autour (16 px en haut/bas, 8 px sur les côtés) : l'affiche agrandie
+     au survol peut dépasser un peu la ligne sans être coupée par overflow.
+     La marge négative compense : les cartes restent alignées avec le reste de la page. */
+  padding: 16px 8px;
+  margin: -16px -8px;
+  /* Après un défilement, l'aimantation laisse 8 + 48 px à gauche (marge + largeur de la flèche) :
+     on y voit le bout du film d'avant, sous la flèche, comme Netflix */
+  scroll-padding-left: 56px;
 }
 
 /* Une case : largeur fixe, pour que la dernière visible soit coupée (on devine la suite) */
@@ -199,11 +257,11 @@ export default {
      (ex. pour ne couvrir que les affiches, sans le titre en dessous) : le chevron reste centré
      sur la zone voulue. Par défaut 0 = toute la hauteur. */
   bottom: var(--carousel-arrow-bottom, 0);
-  z-index: 1; /* au-dessus des cartes */
+  z-index: 3; /* au-dessus des cartes, même d'une carte survolée (z-index 2) */
   display: none; /* cachées par défaut (téléphone, iPad) ; affichées seulement sur ordi, voir en bas */
   align-items: center; /* centré verticalement */
   justify-content: center; /* centré horizontalement */
-  width: 48px;
+  width: 56px; /* 48 px dans la ligne + les 8 px de marge de la rangée */
   padding: 0;
   border: none;
   color: var(--cf-text);
@@ -212,13 +270,13 @@ export default {
 
 /* Flèche gauche : dégradé du noir (bord) vers le transparent (centre) */
 .carousel__arrow--prev {
-  left: 0;
+  left: -8px; /* collée au vrai bord de la rangée (qui dépasse de 8 px) */
   background: linear-gradient(to right, rgb(11 14 19 / 0.9), transparent);
 }
 
 /* Flèche droite : même chose dans l'autre sens */
 .carousel__arrow--next {
-  right: 0;
+  right: -8px; /* collée au vrai bord de la rangée (qui dépasse de 8 px) */
   background: linear-gradient(to left, rgb(11 14 19 / 0.9), transparent);
 }
 
@@ -252,20 +310,17 @@ export default {
 
   .carousel__item:hover {
     position: relative; /* nécessaire pour que z-index fonctionne */
-    z-index: 2; /* devant les cartes voisines et les flèches */
+    z-index: 2; /* devant les cartes voisines (mais sous les flèches, z-index 3) */
   }
 
   .carousel__item:hover :deep(.poster) {
     transform: scale(1.02); /* grossit un peu */
   }
 
-  /* Le premier grossit vers la droite et le dernier vers la gauche, pour ne pas sortir du bord */
-  .carousel__item:first-child :deep(.poster) {
-    transform-origin: left bottom;
-  }
-
-  .carousel__item:last-child :deep(.poster) {
-    transform-origin: right bottom;
+  /* Case coupée au bord : ignore la souris (pas de zoom, pas de clic), comme Netflix.
+     pointer-events: none = le survol et le clic passent à travers, vers la flèche au-dessus. */
+  .carousel__item--partial {
+    pointer-events: none;
   }
 }
 </style>
