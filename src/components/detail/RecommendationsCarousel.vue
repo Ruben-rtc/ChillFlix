@@ -19,9 +19,15 @@ export default {
 </script>
 
 <template>
-  <BaseCarousel v-slot="{ item }" :items="movies">
+  <BaseCarousel v-slot="{ item }" :items="movies" class="recommendations-carousel">
     <MediaCard :item="item" />
   </BaseCarousel>
 </template>
 
-<style scoped></style>
+<style scoped>
+/* Les flèches du carrousel ne couvrent que les affiches, pas le titre et la note en dessous
+   (environ 60 px) : le chevron est ainsi centré sur l'affiche. */
+.recommendations-carousel {
+  --carousel-arrow-bottom: 60px;
+}
+</style>
