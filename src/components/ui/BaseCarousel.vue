@@ -30,11 +30,18 @@ export default {
   },
 
   // watch : surveille une valeur et exécute du code quand elle change
-  // ici : quand la liste change (vraies données chargées), on recalcule les flèches
+  // ici : quand la liste change (vraies données chargées, ou autre film ouvert),
+  // on revient au début de la rangée et on recalcule les flèches
   watch: {
     items() {
       // $nextTick : attend que Vue ait affiché les nouvelles cases avant de mesurer
-      this.$nextTick(this.updateArrows)
+      this.$nextTick(() => {
+        const track = this.$refs.track
+        if (!track) return // sécurité : la rangée n'existe pas (liste vide → message à la place)
+        // behavior: 'instant' : saut direct au début, sans animation (c'est une nouvelle liste)
+        track.scrollTo({ left: 0, behavior: 'instant' })
+        this.updateArrows()
+      })
     },
   },
 

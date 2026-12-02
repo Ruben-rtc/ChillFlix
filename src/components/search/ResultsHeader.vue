@@ -28,7 +28,8 @@ export default {
 
 <template>
   <div class="results-header">
-    <h1>Résultats pour « {{ query }} »</h1>
+    <h1 v-if="query">Résultats pour « {{ query }} »</h1>
+    <h1 v-else>Films populaires</h1>
     <!-- role="status" + aria-live : les lecteurs d'écran annoncent le nombre quand il change -->
     <p class="results-count" role="status" aria-live="polite">{{ countLabel }}</p>
   </div>

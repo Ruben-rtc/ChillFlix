@@ -10,11 +10,8 @@ const router = createRouter({
 
   // La liste des pages : quelle adresse affiche quel composant
   routes: [
-    // L'accueil renvoie vers la page de résultats (films populaires tant qu'on n'a rien cherché)
-    { path: '/', redirect: { name: 'search' } },
-
-    // Page de résultats : /recherche?q=dune&genre=878&annee=2021&tri=rating&page=2
-    { path: '/recherche', name: 'search', component: SearchView },
+    // L'accueil renvoie vers la page de d'accueil '/' : (films populaires tant qu'on n'a rien cherché)
+    { path: '/recherche', alias: '/', name: 'search', component: SearchView },
 
     // Fiche d'un film : /film/438631
     {

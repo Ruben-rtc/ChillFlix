@@ -6,7 +6,7 @@
  * Tâche F5 · Ruben (forme du store) — R3 · Ruben, FI4 · Arthur, T1/T2 · Ruben pour les actions.
  */
 import { defineStore } from 'pinia'
-import { searchMovies } from '@/api/search'
+import { searchMovies, getPopularMovies } from '@/api/search'
 
 export const useSearchStore = defineStore('search', {
   // STATE : les données partagées (comme data() dans un composant)
@@ -43,8 +43,14 @@ export const useSearchStore = defineStore('search', {
 
       // try : on essaie l'appel ; si une erreur arrive, on passe dans catch
       try {
-        // Appel à TMDB avec le texte et la page du store : on attend la réponse avant de continuer
-        const response = await searchMovies(this.query, this.page)
+        // Avec du texte : recherche par titre. Sans texte (page d'accueil) : les tendances.
+        // sans texte mais avec un genre, une année ou un tri → discoverMovies
+        let response
+        if (this.query) {
+          response = await searchMovies(this.query, this.page)
+        } else {
+          response = await getPopularMovies(this.page)
+        }
 
         // On range la réponse dans le store : les composants se mettent à jour tout seuls
         this.results = response.results
