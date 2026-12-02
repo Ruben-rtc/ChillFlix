@@ -1,9 +1,11 @@
-<script setup>
+<script>
 /**
  * Page de résultats : /recherche?q=…&genre=…&annee=…&tri=…&page=…
  * Cette page ASSEMBLE seulement : chaque morceau est un composant avec sa propre tâche.
- * Les données passent par le store « search » (src/stores/search.js).
+ * Les données passent par le store « search » (src/stores/search.js) :
+ * this.searchStore dans le script, searchStore dans le template.
  */
+import { mapStores } from 'pinia'
 import { useSearchStore } from '@/stores/search'
 import ResultsHeader from '@/components/search/ResultsHeader.vue'
 import SearchFilters from '@/components/search/SearchFilters.vue'
@@ -13,14 +15,73 @@ import BasePagination from '@/components/ui/BasePagination.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import ErrorState from '@/components/ui/ErrorState.vue'
 
-const store = useSearchStore()
+export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
+  name: 'SearchView',
 
-// TODO R3 · Ruben : lire route.query (q, page, genre, annee, tri), les copier dans le store,
-// appeler store.fetchResults(), et recommencer à chaque changement de l'URL (watch).
+  // components : les composants utilisés dans le template (obligatoire en Options API)
+  // ici : les morceaux de la page
+  components: {
+    ResultsHeader,
+    SearchFilters,
+    ActiveFilters,
+    ResultsGrid,
+    BasePagination,
+    EmptyState,
+    ErrorState,
+  },
 
-// eslint-disable-next-line no-unused-vars
-function onPageChange(page) {
-  // TODO R8 · Arthur : router.push({ query: { ...route.query, page } })
+  // computed : des valeurs calculées à partir d'autres données, recalculées automatiquement
+  computed: {
+    ...mapStores(useSearchStore), // donne this.searchStore
+  },
+
+  // watch : surveille une valeur et exécute du code quand elle change
+  // L'option watch surveille l'adresse du navigateur : ce qu'il y a après le ? (q, page…)
+  // Tâche R3 · Ruben
+  watch: {
+    '$route.query': {
+      handler(newQuery) {
+        // 1. Le texte cherché : ?? '' → s'il n'y a pas de q dans l'adresse, on met un texte vide
+        this.searchStore.query = newQuery.q ?? ''
+
+        // 2. La page en nombre : dans l'adresse c'est du texte ('2').
+        //    || 1 → si ce n'est pas un nombre valide, ou s'il n'y a pas de page, on prend 1
+        this.searchStore.page = Number(newQuery.page) || 1
+
+        // 3. Recherche vide (ex. clic sur le logo) : on efface les anciens résultats et on s'arrête.
+        //    Les films populaires à la place viendront avec FI4 (sprint 3).
+        if (!this.searchStore.query) {
+          this.searchStore.results = []
+          this.searchStore.totalResults = 0
+          this.searchStore.totalPages = 0
+          this.searchStore.error = null // efface aussi une éventuelle ancienne erreur
+          return
+        }
+
+        // 4. Sinon : on charge les films (action du store)
+        this.searchStore.fetchResults()
+      },
+      immediate: true, // Vue exécute le handler une première fois quand la page se crée
+    },
+  },
+
+  // methods : les fonctions du composant, appelées depuis le template (@click, @submit…)
+  methods: {
+    /**
+     * Appelée par BasePagination quand on clique sur une page.
+     * Tâche R8 · Arthur
+     * On change seulement « page » dans l'URL et on garde le reste (q, genre, annee, tri).
+     * C'est le watch ci-dessus qui voit le changement d'URL et recharge les résultats.
+     */
+    async onPageChange(page) {
+      // ...this.$route.query copie les paramètres actuels, puis on remplace seulement page
+      await this.$router.push({ query: { ...this.$route.query, page: page } })
+
+      // Remonter en haut pour voir les premiers résultats de la nouvelle page
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    },
+  },
 }
 </script>
 
@@ -30,14 +91,22 @@ function onPageChange(page) {
     <SearchFilters />
     <ActiveFilters />
 
-    <ErrorState v-if="store.error" :message="store.error" @retry="store.fetchResults()" />
+    <ErrorState
+      v-if="searchStore.error"
+      :message="searchStore.error"
+      @retry="searchStore.fetchResults()"
+    />
     <EmptyState
-      v-else-if="!store.loading && store.results.length === 0"
-      @reset="store.resetFilters()"
+      v-else-if="!searchStore.loading && searchStore.results.length === 0"
+      @reset="searchStore.resetFilters()"
     />
     <ResultsGrid v-else />
 
-    <BasePagination :page="store.page" :total-pages="store.totalPages" @change="onPageChange" />
+    <BasePagination
+      :page="searchStore.page"
+      :total-pages="searchStore.totalPages"
+      @change="onPageChange"
+    />
   </div>
 </template>
 

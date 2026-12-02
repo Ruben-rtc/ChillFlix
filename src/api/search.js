@@ -14,34 +14,68 @@
  * @property {number[]} genreIds
  * @property {string} releaseDate   ex. '2021-09-15'
  */
-// oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 import { tmdb } from './tmdb'
+
+/** TMDB refuse les pages au-delà de 500, même si total_pages est plus grand. */
+const MAX_PAGES = 500
 
 /**
  * Transforme un film renvoyé par TMDB dans le format commun.
  * Tâche R2 · Arthur
  * @returns {MovieCard}
  */
-// oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 export function toMovieCard(movie) {
-  // TODO R2 : retourner { id, type: 'movie', title, year, posterPath, rating, voteCount, popularity, genreIds, releaseDate }
-  throw new Error('toMovieCard : tâche R2 pas encore faite')
+  // ?? '' : si TMDB ne donne pas de date, on met un texte vide (évite une erreur avec slice)
+  const releaseDate = movie.release_date ?? ''
+
+  // On renomme les champs de TMDB (poster_path…) avec nos noms (posterPath…)
+  // et on met une valeur par défaut quand une info manque
+  return {
+    id: movie.id,
+    type: 'movie',
+    title: movie.title,
+    year: releaseDate.slice(0, 4), // '2021-09-15' → '2021' (les 4 premiers caractères)
+    posterPath: movie.poster_path ?? null,
+    rating: movie.vote_average ?? 0,
+    voteCount: movie.vote_count ?? 0,
+    popularity: movie.popularity ?? 0,
+    genreIds: movie.genre_ids ?? [],
+    releaseDate,
+  }
 }
 
 /**
  * Recherche des films par texte (/search/movie).
  * Tâche R2 · Arthur
+ * @param {string} query  texte recherché
+ * @param {number} [page=1]
  * @returns {Promise<{ results: MovieCard[], totalResults: number, totalPages: number }>}
  */
-// oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 export async function searchMovies(query, page = 1) {
-  // TODO R2 : await tmdb.get('/search/movie', { params: { query, page } }) puis toMovieCard sur chaque résultat
-  throw new Error('searchMovies : tâche R2 pas encore faite')
+  // Texte sans les espaces au début et à la fin ('' si query n'existe pas)
+  const text = (query ?? '').trim()
+
+  // Pas de texte : inutile d'appeler TMDB, on renvoie une liste vide
+  if (!text) {
+    return { results: [], totalResults: 0, totalPages: 0 }
+  }
+
+  // Appel à TMDB : await attend la réponse avant de continuer.
+  // { data } récupère directement la partie « data » de la réponse d'axios
+  const { data } = await tmdb.get('/search/movie', {
+    params: { query: text, page }, // devient ?query=dune&page=1 dans l'adresse
+  })
+
+  return {
+    results: data.results.map(toMovieCard), // chaque film TMDB → format commun
+    totalResults: data.total_results,
+    totalPages: Math.min(data.total_pages, MAX_PAGES), // jamais plus de 500 pages
+  }
 }
 
 /**
  * Liste de films sans texte, filtrée et triée par TMDB (/discover/movie).
- * Tâches FI4 et T1 · Ruben
+ * Tâches FI4 · Arthur (filtres) et T1 · Ruben (tri)
  */
 // oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 export async function discoverMovies({ genre, year, sort, page = 1 } = {}) {

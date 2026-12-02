@@ -1,5 +1,9 @@
-<script setup>
+<script>
 /** Page 404 : adresse inconnue. */
+export default {
+  // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
+  name: 'NotFoundView',
+}
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 /**
  * Liste des genres de films en français (878 = Science-Fiction…).
- * Tâche FI1 · Ruben
+ * Tâche FI1 · Arthur
  */
 // oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 import { tmdb } from './tmdb'
