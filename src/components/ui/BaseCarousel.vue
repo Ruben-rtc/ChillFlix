@@ -6,7 +6,8 @@
  * Rangée qui défile horizontalement (souris, trackpad, doigt) avec scroll-snap.
  * Flèches façon Netflix : bandes en dégradé sur toute la hauteur, affichées seulement
  * quand il y a quelque chose à faire défiler (gauche cachée au début, droite cachée à la fin).
- * Flèches cachées sur mobile (on défile au doigt).
+ * Ordi (souris) : défilement par page avec les flèches uniquement, comme Netflix.
+ * Téléphone et iPad (doigt) : pas de flèches, on défile au doigt avec le scroll-snap.
  */
 export default {
   // name : le nom du composant (visible dans les Vue DevTools et les messages d'erreur)
