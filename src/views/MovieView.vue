@@ -85,6 +85,8 @@ export default {
 }
 
 section {
+  /* quand un onglet fait défiler jusqu'ici, le titre reste visible sous le header (72 px) et les onglets */
+  scroll-margin-top: 140px;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
