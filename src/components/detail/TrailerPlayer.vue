@@ -22,7 +22,15 @@ export default {
       title="Bande-annonce"
       allowfullscreen
       loading="lazy"
-    ></iframe>
+    >
+      <a
+        :href="`https://www.youtube.com/watch?v=${trailerKey}`"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Regarder sur YouTube
+      </a>
+    </iframe>
     <p v-else class="empty">Pas de bande-annonce disponible</p>
   </div>
 </template>
