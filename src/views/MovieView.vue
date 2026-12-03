@@ -5,6 +5,7 @@
  * Tâche M2 · Arthur : chargement, erreur, « Film introuvable ».
  */
 import { mockMovie } from '@/mocks/movie'
+import { getMovie } from '@/api/movies'
 import DetailBreadcrumb from '@/components/detail/DetailBreadcrumb.vue'
 import DetailHero from '@/components/detail/DetailHero.vue'
 import BaseTabs from '@/components/ui/BaseTabs.vue'
@@ -42,6 +43,28 @@ export default {
         { id: 'recommandations', label: 'Recommandations' },
       ],
     }
+  },
+
+  // 👉 watch : surveille une valeur et exécute du code quand elle change
+  // ici : clic sur une recommandation → l'id de l'URL change → on charge le nouveau film
+  watch: {
+    id() {
+      this.loadMovie()
+    },
+  },
+
+  // 👉 mounted : appelé quand la fiche s'affiche pour la première fois
+  mounted() {
+    this.loadMovie()
+  },
+
+  // 👉 methods : les fonctions du composant
+  methods: {
+    /** Charge le film de l'URL depuis TMDB, puis remonte en haut de la page. */
+    async loadMovie() {
+      this.movie = await getMovie(this.id)
+      window.scrollTo({ top: 0, behavior: 'smooth' }) // sinon on resterait en bas, sur le carrousel
+    },
   },
 }
 </script>
