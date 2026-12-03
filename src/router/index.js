@@ -3,6 +3,7 @@
  */
 import { createRouter, createWebHistory } from 'vue-router'
 import SearchView from '../views/SearchView.vue'
+import { useSearchStore } from '../stores/search'
 
 const router = createRouter({
   // Adresses « normales » (/recherche) au lieu d'adresses avec # (/#/recherche)
@@ -38,6 +39,14 @@ const router = createRouter({
     // Sinon : en haut de la page
     return { top: 0 }
   },
+})
+
+// Après chaque navigation vers la page de résultats, on garde son adresse complète
+// (avec la recherche, les filtres, le tri et la page) pour le lien « Résultats » de la fiche.
+router.afterEach((to) => {
+  if (to.name === 'search') {
+    useSearchStore().lastSearchUrl = to.fullPath
+  }
 })
 
 export default router

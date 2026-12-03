@@ -21,6 +21,7 @@ export const useSearchStore = defineStore('search', {
     totalPages: 0, // nombre total de pages
     loading: false, // true pendant l'appel à TMDB (affiche les squelettes)
     error: null, // message d'erreur si l'appel échoue (affiche ErrorState)
+    lastSearchUrl: null, // dernière adresse de recherche visitée, ex. '/recherche?q=dune&genre=878' (lien « Résultats » du fil d'Ariane)
   }),
 
   // GETTERS : des valeurs calculées à partir du state (comme computed)
