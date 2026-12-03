@@ -58,15 +58,21 @@ export default {
   display: flex;
   gap: var(--space-6);
   overflow-x: auto;
+  scrollbar-width: none; /* défilement au doigt ou au pavé tactile, sans barre visible */
   background: var(--cf-bg);
-  border-bottom: 1px solid var(--cf-border);
+  /* Filet gris dessiné à l'intérieur : les onglets ne dépassent plus vers le bas,
+     sinon overflow-x: auto fait aussi apparaître une barre de défilement verticale */
+  box-shadow: inset 0 -1px 0 var(--cf-border);
+}
+
+.tabs::-webkit-scrollbar {
+  display: none;
 }
 
 .tab {
   padding: var(--space-3) var(--space-1);
   /* barre de 2 px toujours présente (transparente) pour que rien ne bouge au clic */
   border-bottom: 2px solid transparent;
-  margin-bottom: -1px;
   color: var(--cf-muted);
   font-weight: 600;
   text-decoration: none;
