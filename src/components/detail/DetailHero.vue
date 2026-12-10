@@ -37,7 +37,7 @@ export default {
       return tmdbImage(this.movie.posterPath, 'w342') ?? noPoster
     },
 
-    // 155 → « 2 h 35 », 90 → « 1 h 30 », 45 → « 45 min », null → null
+    // Durée du film 155 → « 2 h 35 », 90 → « 1 h 30 », 45 → « 45 min », null → null
     runtimeLabel() {
       const minutes = this.movie.runtime
       if (!minutes) {
@@ -52,7 +52,7 @@ export default {
       return `${hours} h ${restWithZero}`
     },
 
-    // 7.787 → « 7,8 ». null si personne n'a encore voté (TMDB renvoie alors 0)
+    // Note:  7.787 → « 7,8 ». null si personne n'a encore voté (TMDB renvoie alors 0)
     ratingLabel() {
       if (!this.movie.voteCount) {
         return null
