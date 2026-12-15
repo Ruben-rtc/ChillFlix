@@ -133,7 +133,7 @@ export default {
 
 .hero__backdrop {
   position: relative;
-  height: 560px;
+  height: 80vh;
   overflow: hidden;
   background: var(--cf-surface); /* fond de repli : pas d'image ou image en chargement */
 }
@@ -160,11 +160,11 @@ export default {
 
 .hero__content {
   position: absolute;
-  bottom: 40px;
+  top: 200px;
   left: 0;
   right: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   gap: var(--space-8);
 }
 
