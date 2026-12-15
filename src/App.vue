@@ -32,6 +32,6 @@ export default {
 
 .app-main {
   flex: 1;
-  padding-block: var(--space-8) var(--space-16);
+  /*padding-block: var(--space-8) var(--space-16);*/
 }
 </style>
