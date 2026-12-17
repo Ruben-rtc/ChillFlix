@@ -49,17 +49,7 @@ export default {
         //    || 1 → si ce n'est pas un nombre valide, ou s'il n'y a pas de page, on prend 1
         this.searchStore.page = Number(newQuery.page) || 1
 
-        // 3. Recherche vide (ex. clic sur le logo) : on efface les anciens résultats et on s'arrête.
-        //    Les films populaires à la place viendront avec FI4 (sprint 3).
-        if (!this.searchStore.query) {
-          this.searchStore.results = []
-          this.searchStore.totalResults = 0
-          this.searchStore.totalPages = 0
-          this.searchStore.error = null // efface aussi une éventuelle ancienne erreur
-          return
-        }
-
-        // 4. Sinon : on charge les films (action du store)
+        // 3. On charge les films : la recherche s'il y a du texte, sinon les tendances (action du store)
         this.searchStore.fetchResults()
       },
       immediate: true, // Vue exécute le handler une première fois quand la page se crée
@@ -76,7 +66,10 @@ export default {
      */
     async onPageChange(page) {
       // ...this.$route.query copie les paramètres actuels, puis on remplace seulement page
-      await this.$router.push({ query: { ...this.$route.query, page: page } })
+      await this.$router.push({
+        path: this.$route.path,
+        query: { ...this.$route.query, page: page },
+      })
 
       // Remonter en haut pour voir les premiers résultats de la nouvelle page
       window.scrollTo({ top: 0, behavior: 'smooth' })

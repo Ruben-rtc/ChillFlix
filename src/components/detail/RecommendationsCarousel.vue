@@ -4,7 +4,7 @@
  * Tâche M8 · Ruben
  *
  * Props : movies (MovieCard[])
- * TODO M8 : ne rien afficher si la liste est vide.
+ * S'il n'y a aucun film : un message à la place du carrousel.
  */
 import BaseCarousel from '@/components/ui/BaseCarousel.vue'
 import MediaCard from '@/components/ui/MediaCard.vue'
@@ -19,9 +19,18 @@ export default {
 </script>
 
 <template>
-  <BaseCarousel v-slot="{ item }" :items="movies" class="recommendations-carousel">
+  <!-- S'il y a au moins un film : le carrousel -->
+  <BaseCarousel
+    v-if="movies.length > 0"
+    v-slot="{ item }"
+    :items="movies"
+    class="recommendations-carousel"
+  >
     <MediaCard :item="item" />
   </BaseCarousel>
+
+  <!-- Sinon : un message -->
+  <p v-else class="recommendations-empty">Aucune recommandation pour ce film.</p>
 </template>
 
 <style scoped>
@@ -29,5 +38,11 @@ export default {
    (environ 60 px) : le chevron est ainsi centré sur l'affiche. */
 .recommendations-carousel {
   --carousel-arrow-bottom: 60px;
+}
+
+/* Message quand il n'y a aucune recommandation : texte gris, discret */
+.recommendations-empty {
+  margin: 0;
+  color: var(--cf-text-2);
 }
 </style>

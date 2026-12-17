@@ -74,6 +74,25 @@ export async function searchMovies(query, page = 1) {
 }
 
 /**
+ * Auteur : Ruben
+ * Films populaires (/movie/popular) : affichés quand il n'y a pas de recherche.
+ * @param {number} [page=1]
+ * @returns {Promise<{ results: MovieCard[], totalResults: number, totalPages: number }>}
+ */
+export async function getPopularMovies(page = 1) {
+  const { data } = await tmdb.get('/movie/popular', {
+    params: { page }, // devient ?page=1 dans l'adresse
+  })
+
+  // Même format que searchMovies : la grille, le titre et la pagination marchent pareil
+  return {
+    results: data.results.map(toMovieCard),
+    totalResults: data.total_results,
+    totalPages: Math.min(data.total_pages, MAX_PAGES),
+  }
+}
+
+/**
  * Liste de films sans texte, filtrée et triée par TMDB (/discover/movie).
  * Tâches FI4 · Arthur (filtres) et T1 · Ruben (tri)
  */
