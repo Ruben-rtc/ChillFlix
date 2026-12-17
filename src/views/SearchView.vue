@@ -49,7 +49,10 @@ export default {
         //    || 1 → si ce n'est pas un nombre valide, ou s'il n'y a pas de page, on prend 1
         this.searchStore.page = Number(newQuery.page) || 1
 
-        // 3. On charge les films : la recherche s'il y a du texte, sinon les tendances (action du store)
+        // 3. Le tri : ?tri=rating → 'rating' ; pas de tri dans l'adresse → null (ordre par défaut)
+        this.searchStore.sort = newQuery.tri ?? null
+
+        // 4. On charge les films : recherche, tri/filtres ou populaires (action du store)
         this.searchStore.fetchResults()
       },
       immediate: true, // Vue exécute le handler une première fois quand la page se crée

@@ -103,4 +103,14 @@ describe('store search · fetchResults', () => {
     expect(store.error).toBe(null)
     expect(store.results).toHaveLength(2)
   })
+
+  it('sans texte mais avec un tri : appelle /discover/movie (T1)', async () => {
+    tmdb.get.mockResolvedValueOnce(tmdbPage)
+    const store = useSearchStore()
+    store.query = ''
+    store.sort = 'rating'
+    await store.fetchResults()
+    expect(tmdb.get.mock.calls[0][0]).toBe('/discover/movie')
+    expect(store.results).toHaveLength(2)
+  })
 })
