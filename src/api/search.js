@@ -93,11 +93,39 @@ export async function getPopularMovies(page = 1) {
 }
 
 /**
+ * Correspondance entre le tri de l'adresse (?tri=…) et le sort_by de TMDB.
+ * Tâche T1 · Ruben
+ */
+const SORT_BY = {
+  rating: 'vote_average.desc', // Mieux notés
+  date: 'primary_release_date.desc', // Plus récents
+  title: 'title.asc', // Titre A → Z
+}
+
+/**
  * Liste de films sans texte, filtrée et triée par TMDB (/discover/movie).
  * Tâches FI4 · Arthur (filtres) et T1 · Ruben (tri)
+ * @param {{ genre?: string|null, year?: string|null, sort?: string|null, page?: number }} options
+ * @returns {Promise<{ results: MovieCard[], totalResults: number, totalPages: number }>}
  */
-// oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 export async function discoverMovies({ genre, year, sort, page = 1 } = {}) {
-  // TODO FI4 : await tmdb.get('/discover/movie', { params: { with_genres: genre, primary_release_year: year, sort_by: sort, page } })
-  throw new Error('discoverMovies : tâche FI4 pas encore faite')
+  // sort_by : le tri choisi, ou la popularité par défaut (?? = si sort n'est pas dans SORT_BY)
+  const params = { sort_by: SORT_BY[sort] ?? 'popularity.desc', page }
+
+  // Filtres : seulement s'ils sont choisis (FI4)
+  if (genre) params.with_genres = genre
+  if (year) params.primary_release_year = year
+
+  // Mieux notés : au moins 100 votes, sinon un film noté 10/10 par 1 personne passe premier
+  if (sort === 'rating') params['vote_count.gte'] = 100
+  // Plus récents : seulement les films déjà sortis (pas ceux annoncés pour 2030)
+  if (sort === 'date') params['primary_release_date.lte'] = new Date().toISOString().slice(0, 10)
+
+  const { data } = await tmdb.get('/discover/movie', { params })
+
+  return {
+    results: data.results.map(toMovieCard),
+    totalResults: data.total_results,
+    totalPages: Math.min(data.total_pages, MAX_PAGES),
+  }
 }
