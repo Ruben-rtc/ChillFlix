@@ -80,6 +80,7 @@ export default {
   display: inline-flex;
   align-items: center;
   gap: var(--space-1);
+  min-height: 44px; /* zone cliquable minimale (design.md) */
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--cf-border-2);
   border-radius: var(--radius);

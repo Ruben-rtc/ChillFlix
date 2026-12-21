@@ -79,6 +79,7 @@ export default {
 
 /* Lien rouge : un <button> (il agit sur la page, il ne mène pas ailleurs) habillé en lien */
 .clear {
+  min-height: 44px; /* zone cliquable minimale (design.md) */
   padding: var(--space-1) var(--space-2);
   border: 0;
   border-radius: var(--radius-tag);
@@ -95,5 +96,6 @@ export default {
 
 .clear:focus-visible {
   outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 </style>
