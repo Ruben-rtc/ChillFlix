@@ -45,13 +45,22 @@ export const useSearchStore = defineStore('search', {
 
       // try : on essaie l'appel ; si une erreur arrive, on passe dans catch
       try {
-        // Avec du texte : recherche par titre, puis tri de la page dans le navigateur (T2).
+        // Avec du texte : recherche par titre et année, puis filtre par genre (FI4)
+        // et tri (T2) de la page dans le navigateur.
         // Sans texte, avec un tri ou un filtre : /discover/movie (T1, FI4).
         // Sans rien (page d'accueil) : les films populaires.
         let response
         if (this.query) {
-          response = await searchMovies(this.query, this.page)
-          // /search/movie ne sait pas trier : on trie nous-mêmes les films reçus
+          response = await searchMovies(this.query, this.page, this.year)
+          // /search/movie ne sait pas filtrer par genre : on garde nous-mêmes les bons films.
+          // Limite connue : seuls les 20 films de la page sont filtrés, une page peut donc en
+          // montrer moins, et totalResults compte tous les genres.
+          // Number() : le genre vient de l'URL en texte ('878'), genreIds contient des nombres
+          if (this.genre) {
+            const genreId = Number(this.genre)
+            response.results = response.results.filter((movie) => movie.genreIds.includes(genreId))
+          }
+          // /search/movie ne sait pas trier non plus : on trie nous-mêmes les films reçus
           response.results = sortMovies(response.results, this.sort)
         } else if (this.sort || this.genre || this.year) {
           response = await discoverMovies({

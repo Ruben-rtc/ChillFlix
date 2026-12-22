@@ -51,6 +51,25 @@ describe('SearchView · filtres (FI4)', () => {
     expect(tmdb.get.mock.calls[0][0]).toBe('/movie/popular')
   })
 
+  it("avec un texte : l'année est filtrée par TMDB, le genre dans le navigateur", async () => {
+    tmdb.get.mockResolvedValue({
+      data: {
+        results: [
+          { id: 1, title: 'Dune', release_date: '2021-09-15', genre_ids: [878, 12] },
+          { id: 2, title: 'Dune Drifter', release_date: '2021-01-01', genre_ids: [28] },
+          { id: 3, title: 'Dune sans genre', release_date: '2021-01-01' },
+        ],
+        total_results: 3,
+        total_pages: 1,
+      },
+    })
+    await mountView({ q: 'dune', genre: '878', annee: '2021' })
+    expect(tmdb.get).toHaveBeenCalledWith('/search/movie', {
+      params: { query: 'dune', page: 1, primary_release_year: '2021' },
+    })
+    expect(useSearchStore().results.map((movie) => movie.id)).toEqual([1])
+  })
+
   it('« Réinitialiser les filtres » retire genre, année et page, et garde le texte et le tri', async () => {
     const { wrapper, router } = await mountView({
       q: 'dune',

@@ -49,9 +49,10 @@ export function toMovieCard(movie) {
  * Tâche R2 · Arthur
  * @param {string} query  texte recherché
  * @param {number} [page=1]
+ * @param {string|null} [year]  année de sortie, ex. '2021' (FI4)
  * @returns {Promise<{ results: MovieCard[], totalResults: number, totalPages: number }>}
  */
-export async function searchMovies(query, page = 1) {
+export async function searchMovies(query, page = 1, year = null) {
   // Texte sans les espaces au début et à la fin ('' si query n'existe pas)
   const text = (query ?? '').trim()
 
@@ -60,11 +61,13 @@ export async function searchMovies(query, page = 1) {
     return { results: [], totalResults: 0, totalPages: 0 }
   }
 
+  const params = { query: text, page } // devient ?query=dune&page=1 dans l'adresse
+  // Année : seulement si elle est choisie (FI4). Le genre n'existe pas dans /search/movie
+  if (year) params.primary_release_year = year
+
   // Appel à TMDB : await attend la réponse avant de continuer.
   // { data } récupère directement la partie « data » de la réponse d'axios
-  const { data } = await tmdb.get('/search/movie', {
-    params: { query: text, page }, // devient ?query=dune&page=1 dans l'adresse
-  })
+  const { data } = await tmdb.get('/search/movie', { params })
 
   return {
     results: data.results.map(toMovieCard), // chaque film TMDB → format commun
