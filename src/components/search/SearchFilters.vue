@@ -59,10 +59,15 @@ export default {
       return options
     },
 
-    // sortOptions : les choix du menu Trier par, passés à <BaseSelect label="Trier par"> ;
-    // une seule option pour l'instant, les autres viendront avec T1
+    // sortOptions : les choix du menu Trier par, passés à <BaseSelect label="Trier par">.
+    // L'option vide = l'ordre par défaut : « Pertinence » avec un texte, « Popularité » sans texte
     sortOptions() {
-      return [{ value: '', label: 'Pertinence' }]
+      return [
+        { value: '', label: this.$route.query.q ? 'Pertinence' : 'Popularité' },
+        { value: 'rating', label: 'Mieux notés' },
+        { value: 'date', label: 'Plus récents' },
+        { value: 'title', label: 'Titre A → Z' },
+      ]
     },
 
     // genre : le genre choisi, lu dans l'URL ($route.query = ce qu'il y a après le ?) ;
@@ -74,6 +79,11 @@ export default {
     // year : l'année choisie, lue dans l'URL ; affichée par <BaseSelect label="Année">
     year() {
       return this.$route.query.annee ?? null
+    },
+
+    // sort : le tri choisi, lu dans l'URL (?tri=rating) ; affiché par <BaseSelect label="Trier par">
+    sort() {
+      return this.$route.query.tri ?? null
     },
   },
 
@@ -89,7 +99,7 @@ export default {
      * Écrit un filtre dans l'URL et revient à la page 1.
      * Appelée par le template quand on change le Genre ou l'Année ;
      * le watch de SearchView voit le changement d'URL et relance la recherche.
-     * @param {string} key   'genre' ou 'annee' (nom du paramètre dans l'URL)
+     * @param {string} key   'genre', 'annee' ou 'tri' (nom du paramètre dans l'URL)
      * @param {string|null} value   la valeur choisie, ou null pour « Tous… »
      */
     updateFilter(key, value) {
@@ -129,8 +139,13 @@ export default {
       @update:model-value="updateFilter('annee', $event)"
     />
 
-    <!-- Trier par : place réservée, désactivé (disabled) jusqu'à T1 -->
-    <BaseSelect label="Trier par" :options="sortOptions" :model-value="null" disabled />
+    <!-- Trier par (T1) : même principe, le tri est écrit dans l'URL (?tri=rating) -->
+    <BaseSelect
+      label="Trier par"
+      :options="sortOptions"
+      :model-value="sort"
+      @update:model-value="updateFilter('tri', $event)"
+    />
   </div>
 </template>
 

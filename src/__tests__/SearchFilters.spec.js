@@ -63,8 +63,17 @@ describe('SearchFilters', () => {
     expect(year.element.value).toBe('2021')
   })
 
-  it('désactive « Trier par » en attendant T1', () => {
-    const { sort } = mountFilters()
-    expect(sort.attributes('disabled')).toBeDefined()
+  it("écrit le tri dans l'URL et revient à la page 1", async () => {
+    const { sort, router } = mountFilters({ page: '2' })
+    await sort.setValue('rating')
+    expect(router.push).toHaveBeenCalledWith({
+      path: '/recherche',
+      query: { page: 1, tri: 'rating' },
+    })
+  })
+
+  it('appelle l’ordre par défaut « Popularité » sans texte et « Pertinence » avec un texte', () => {
+    expect(mountFilters().sort.findAll('option')[0].text()).toBe('Popularité')
+    expect(mountFilters({ q: 'dune' }).sort.findAll('option')[0].text()).toBe('Pertinence')
   })
 })

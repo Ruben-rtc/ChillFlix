@@ -6,7 +6,7 @@
  * Tâche F5 · Ruben (forme du store) — R3 · Ruben, FI4 · Arthur, T1/T2 · Ruben pour les actions.
  */
 import { defineStore } from 'pinia'
-import { searchMovies, getPopularMovies } from '@/api/search'
+import { searchMovies, getPopularMovies, discoverMovies } from '@/api/search'
 
 export const useSearchStore = defineStore('search', {
   // STATE : les données partagées (comme data() dans un composant)
@@ -44,11 +44,19 @@ export const useSearchStore = defineStore('search', {
 
       // try : on essaie l'appel ; si une erreur arrive, on passe dans catch
       try {
-        // Avec du texte : recherche par titre. Sans texte (page d'accueil) : les tendances.
-        // sans texte mais avec un genre, une année ou un tri → discoverMovies
+        // Avec du texte : recherche par titre (le tri avec texte viendra avec T2).
+        // Sans texte, avec un tri ou un filtre : /discover/movie (T1, FI4).
+        // Sans rien (page d'accueil) : les films populaires.
         let response
         if (this.query) {
           response = await searchMovies(this.query, this.page)
+        } else if (this.sort || this.genre || this.year) {
+          response = await discoverMovies({
+            genre: this.genre,
+            year: this.year,
+            sort: this.sort,
+            page: this.page,
+          })
         } else {
           response = await getPopularMovies(this.page)
         }
