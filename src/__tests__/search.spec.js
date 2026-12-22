@@ -89,6 +89,16 @@ describe('searchMovies', () => {
     expect(response.totalPages).toBe(1)
   })
 
+  it("envoie l'année à TMDB quand elle est choisie (FI4)", async () => {
+    tmdb.get.mockResolvedValue({ data: { results: [], total_results: 0, total_pages: 0 } })
+
+    await searchMovies('dune', 1, '2021')
+
+    expect(tmdb.get).toHaveBeenCalledWith('/search/movie', {
+      params: { query: 'dune', page: 1, primary_release_year: '2021' },
+    })
+  })
+
   it('enlève les espaces autour du texte', async () => {
     tmdb.get.mockResolvedValue({ data: { results: [], total_results: 0, total_pages: 0 } })
 
