@@ -49,7 +49,14 @@ export default {
         //    || 1 → si ce n'est pas un nombre valide, ou s'il n'y a pas de page, on prend 1
         this.searchStore.page = Number(newQuery.page) || 1
 
-        // 3. On charge les films : la recherche s'il y a du texte, sinon les tendances (action du store)
+        // 3. Le tri : ?tri=rating → 'rating' ; pas de tri dans l'adresse → null (ordre par défaut)
+        this.searchStore.sort = newQuery.tri ?? null
+
+        // 4. Les filtres : ?genre=878&annee=2021 ; pas de filtre dans l'adresse → null
+        this.searchStore.genre = newQuery.genre ?? null
+        this.searchStore.year = newQuery.annee ?? null
+
+        // 5. On charge les films : recherche, tri/filtres ou populaires (action du store)
         this.searchStore.fetchResults()
       },
       immediate: true, // Vue exécute le handler une première fois quand la page se crée
@@ -74,6 +81,20 @@ export default {
       // Remonter en haut pour voir les premiers résultats de la nouvelle page
       window.scrollTo({ top: 0, behavior: 'smooth' })
     },
+
+    /**
+     * Appelée par EmptyState au clic sur « Réinitialiser les filtres ».
+     * Tâche FI4 · Arthur
+     * On retire genre et annee de l'URL (et page, qui n'existe peut-être plus) et on garde q et tri.
+     * C'est le watch ci-dessus qui voit le changement d'URL et recharge les résultats.
+     */
+    resetFilters() {
+      const query = { ...this.$route.query }
+      delete query.genre
+      delete query.annee
+      delete query.page
+      this.$router.push({ path: this.$route.path, query })
+    },
   },
 }
 </script>
@@ -91,7 +112,7 @@ export default {
     />
     <EmptyState
       v-else-if="!searchStore.loading && searchStore.results.length === 0"
-      @reset="searchStore.resetFilters()"
+      @reset="resetFilters"
     />
     <ResultsGrid v-else />
 

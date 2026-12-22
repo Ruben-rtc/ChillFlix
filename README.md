@@ -2,31 +2,35 @@
 
 ChillFlix est une application web pour trouver un film et tout savoir sur lui. Elle utilise l'API de [TMDB](https://www.themoviedb.org/) : on cherche un film par son titre, on affine avec des filtres et un tri, puis on ouvre sa fiche (synopsis, bande-annonce, distribution, recommandations). Projet frontend Vue 3 réalisé au CPNV.
 
-<!-- TODO Z2 : ajouter une capture d'écran quand l'application est finie, par ex. :
-![Page de résultats de ChillFlix](doc/capture-resultats.png) -->
+**Site en ligne :** <https://ruben-rtc.github.io/ChillFlix/>
+
+![Page de résultats de ChillFlix : une recherche avec un filtre par genre et un tri par note](doc/capture-resultats.png)
 
 ## Fonctionnalités
 
-<!-- TODO Z2 : vérifier cette liste à la fin du sprint 2 -->
-
 - **Recherche** de films par titre, avec pagination des résultats.
-- **Filtres** par genre et par année.
-- **Tri** par pertinence, note, date de sortie ou titre.
+- **Filtres** par genre et par année, avec ou sans texte recherché.
+- **Tri** par note, date de sortie ou titre ; par défaut, par pertinence (avec un texte) ou par popularité (sans texte).
 - **Fiche d'un film** : affiche, synopsis, durée, genres, note, bande-annonce, distribution et films recommandés.
 - **Adresse partageable** : la recherche, les filtres, le tri et la page sont dans l'URL.
 - Messages clairs quand il n'y a **aucun résultat** ou quand **TMDB ne répond pas**.
 - Affichage adapté à l'ordinateur, à la tablette et au mobile.
 
+**Limite connue :** la recherche par titre de TMDB ne sait ni filtrer par genre, ni trier. Avec un texte, le genre et le tri s'appliquent donc seulement aux 20 films de la page affichée : une page peut en montrer moins, et le nombre total ne tient pas compte du genre.
+
 # Installation
 
 ## Prérequis
 
-- [Node.js](https://nodejs.org/) 22.18 ou plus récent (voir `engines` dans `package.json`), avec npm.
+- [Git](https://git-scm.com/).
+- [Node.js](https://nodejs.org/) 22.18 ou plus récent en version 22, ou 24.12 et plus (voir `engines` dans `package.json`), avec npm.
 - Un compte gratuit sur [themoviedb.org](https://www.themoviedb.org/signup) pour obtenir un jeton d'API.
 
-## 1. Installer les dépendances
+## 1. Récupérer le projet et installer les dépendances
 
 ```shell
+git clone https://github.com/Ruben-rtc/ChillFlix.git
+cd ChillFlix
 npm install
 ```
 
@@ -65,7 +69,7 @@ Si les films ne s'affichent pas et que la console du navigateur montre une erreu
 | `npm run build` | Construit la version de production dans `dist/` |
 | `npm run preview` | Affiche localement la version construite par `build` |
 | `npm run test:unit` | Lance les tests Vitest (`src/__tests__/`) en mode surveillance |
-| `npx vitest run` | Lance les tests une seule fois |
+| `npm test` | Lance les tests une seule fois |
 | `npm run lint` | Vérifie et corrige le code (oxlint puis ESLint) |
 | `npm run format` | Formate le code de `src/` avec Prettier |
 
@@ -75,8 +79,6 @@ Si les films ne s'affichent pas et que la console du navigateur montre une erreu
 - L'extension navigateur [Vue.js devtools](https://devtools.vuejs.org/) pour voir les composants et le store Pinia.
 
 # Équipe
-
-<!-- TODO Z2 : compléter avec les noms de famille si on veut -->
 
 | Membre | Rôle principal |
 | --- | --- |
@@ -106,7 +108,6 @@ Utilisé par les cartes, la grille et les carrousels (les composants ne voient j
 # Architecture
 
 Chaque composant est un fichier séparé, avec en haut son code de tâche iceScrum, son responsable et ses props.
-Les composants pas encore faits affichent leur nom dans un cadre pointillé (classe `stub`) : on remplit le sien sans toucher aux autres.
 
 ```text
 src/

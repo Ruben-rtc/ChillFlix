@@ -48,6 +48,9 @@ export default {
 
 .app-header__logo {
   flex: none;
+  display: inline-flex; /* + min-height : zone cliquable de 44 px (design.md) */
+  align-items: center;
+  min-height: 44px;
   color: var(--cf-red);
   font-family: var(--font-title);
   font-size: 24px;

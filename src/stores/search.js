@@ -6,7 +6,8 @@
  * Tâche F5 · Ruben (forme du store) — R3 · Ruben, FI4 · Arthur, T1/T2 · Ruben pour les actions.
  */
 import { defineStore } from 'pinia'
-import { searchMovies, getPopularMovies } from '@/api/search'
+import { searchMovies, getPopularMovies, discoverMovies } from '@/api/search'
+import { sortMovies } from '@/utils/sortMovies'
 
 export const useSearchStore = defineStore('search', {
   // STATE : les données partagées (comme data() dans un composant)
@@ -44,11 +45,30 @@ export const useSearchStore = defineStore('search', {
 
       // try : on essaie l'appel ; si une erreur arrive, on passe dans catch
       try {
-        // Avec du texte : recherche par titre. Sans texte (page d'accueil) : les tendances.
-        // sans texte mais avec un genre, une année ou un tri → discoverMovies
+        // Avec du texte : recherche par titre et année, puis filtre par genre (FI4)
+        // et tri (T2) de la page dans le navigateur.
+        // Sans texte, avec un tri ou un filtre : /discover/movie (T1, FI4).
+        // Sans rien (page d'accueil) : les films populaires.
         let response
         if (this.query) {
-          response = await searchMovies(this.query, this.page)
+          response = await searchMovies(this.query, this.page, this.year)
+          // /search/movie ne sait pas filtrer par genre : on garde nous-mêmes les bons films.
+          // Limite connue : seuls les 20 films de la page sont filtrés, une page peut donc en
+          // montrer moins, et totalResults compte tous les genres.
+          // Number() : le genre vient de l'URL en texte ('878'), genreIds contient des nombres
+          if (this.genre) {
+            const genreId = Number(this.genre)
+            response.results = response.results.filter((movie) => movie.genreIds.includes(genreId))
+          }
+          // /search/movie ne sait pas trier non plus : on trie nous-mêmes les films reçus
+          response.results = sortMovies(response.results, this.sort)
+        } else if (this.sort || this.genre || this.year) {
+          response = await discoverMovies({
+            genre: this.genre,
+            year: this.year,
+            sort: this.sort,
+            page: this.page,
+          })
         } else {
           response = await getPopularMovies(this.page)
         }
@@ -64,11 +84,6 @@ export const useSearchStore = defineStore('search', {
         // finally : dans tous les cas (réussite ou erreur), le chargement est terminé
         this.loading = false
       }
-    },
-
-    /** Tâche FI4 · Arthur — appelé par « Tout effacer » et « Réinitialiser les filtres » */
-    resetFilters() {
-      // TODO FI4 : retirer genre et année de l'URL (router.push), ce qui relancera la recherche
     },
   },
 })

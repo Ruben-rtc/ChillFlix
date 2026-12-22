@@ -76,9 +76,10 @@ export default {
   border-color: var(--cf-text-2);
 }
 
-/* Anneau blanc quand le <select> a le focus (au clavier ou à la souris) */
+/* Anneau blanc quand le <select> a le focus : 2 px, décalé de 3 px (design.md) */
 .select:focus-within {
-  box-shadow: 0 0 0 2px #fff;
+  outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 
 .select--disabled {

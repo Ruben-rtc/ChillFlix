@@ -103,4 +103,38 @@ describe('store search · fetchResults', () => {
     expect(store.error).toBe(null)
     expect(store.results).toHaveLength(2)
   })
+
+  it('sans texte mais avec un tri : appelle /discover/movie (T1)', async () => {
+    tmdb.get.mockResolvedValueOnce(tmdbPage)
+    const store = useSearchStore()
+    store.query = ''
+    store.sort = 'rating'
+    await store.fetchResults()
+    expect(tmdb.get.mock.calls[0][0]).toBe('/discover/movie')
+    expect(store.results).toHaveLength(2)
+  })
+
+  it('avec du texte et sans tri : garde la pertinence de TMDB (T2)', async () => {
+    tmdb.get.mockResolvedValueOnce(tmdbPage)
+    const store = useSearchStore()
+    store.query = 'dune'
+    await store.fetchResults()
+    expect(store.results.map((movie) => movie.id)).toEqual([438631, 693134])
+  })
+
+  it('avec du texte et un tri : trie chaque page reçue de /search/movie (T2)', async () => {
+    tmdb.get.mockResolvedValue(tmdbPage)
+    const store = useSearchStore()
+    store.query = 'dune'
+    store.sort = 'date'
+
+    for (const page of [1, 2]) {
+      store.page = page
+      await store.fetchResults()
+      expect(tmdb.get).toHaveBeenLastCalledWith('/search/movie', {
+        params: { query: 'dune', page },
+      })
+      expect(store.results.map((movie) => movie.id)).toEqual([693134, 438631])
+    }
+  })
 })

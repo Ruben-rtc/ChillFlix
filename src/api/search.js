@@ -49,9 +49,10 @@ export function toMovieCard(movie) {
  * Tâche R2 · Arthur
  * @param {string} query  texte recherché
  * @param {number} [page=1]
+ * @param {string|null} [year]  année de sortie, ex. '2021' (FI4)
  * @returns {Promise<{ results: MovieCard[], totalResults: number, totalPages: number }>}
  */
-export async function searchMovies(query, page = 1) {
+export async function searchMovies(query, page = 1, year = null) {
   // Texte sans les espaces au début et à la fin ('' si query n'existe pas)
   const text = (query ?? '').trim()
 
@@ -60,11 +61,13 @@ export async function searchMovies(query, page = 1) {
     return { results: [], totalResults: 0, totalPages: 0 }
   }
 
+  const params = { query: text, page } // devient ?query=dune&page=1 dans l'adresse
+  // Année : seulement si elle est choisie (FI4). Le genre n'existe pas dans /search/movie
+  if (year) params.primary_release_year = year
+
   // Appel à TMDB : await attend la réponse avant de continuer.
   // { data } récupère directement la partie « data » de la réponse d'axios
-  const { data } = await tmdb.get('/search/movie', {
-    params: { query: text, page }, // devient ?query=dune&page=1 dans l'adresse
-  })
+  const { data } = await tmdb.get('/search/movie', { params })
 
   return {
     results: data.results.map(toMovieCard), // chaque film TMDB → format commun
@@ -93,11 +96,39 @@ export async function getPopularMovies(page = 1) {
 }
 
 /**
+ * Correspondance entre le tri de l'adresse (?tri=…) et le sort_by de TMDB.
+ * Tâche T1 · Ruben
+ */
+const SORT_BY = {
+  rating: 'vote_average.desc', // Mieux notés
+  date: 'primary_release_date.desc', // Plus récents
+  title: 'title.asc', // Titre A → Z
+}
+
+/**
  * Liste de films sans texte, filtrée et triée par TMDB (/discover/movie).
  * Tâches FI4 · Arthur (filtres) et T1 · Ruben (tri)
+ * @param {{ genre?: string|null, year?: string|null, sort?: string|null, page?: number }} options
+ * @returns {Promise<{ results: MovieCard[], totalResults: number, totalPages: number }>}
  */
-// oxlint-disable-next-line no-unused-vars -- à enlever quand la tâche TODO est faite
 export async function discoverMovies({ genre, year, sort, page = 1 } = {}) {
-  // TODO FI4 : await tmdb.get('/discover/movie', { params: { with_genres: genre, primary_release_year: year, sort_by: sort, page } })
-  throw new Error('discoverMovies : tâche FI4 pas encore faite')
+  // sort_by : le tri choisi, ou la popularité par défaut (?? = si sort n'est pas dans SORT_BY)
+  const params = { sort_by: SORT_BY[sort] ?? 'popularity.desc', page }
+
+  // Filtres : seulement s'ils sont choisis (FI4)
+  if (genre) params.with_genres = genre
+  if (year) params.primary_release_year = year
+
+  // Mieux notés : au moins 100 votes, sinon un film noté 10/10 par 1 personne passe premier
+  if (sort === 'rating') params['vote_count.gte'] = 100
+  // Plus récents : seulement les films déjà sortis (pas ceux annoncés pour 2030)
+  if (sort === 'date') params['primary_release_date.lte'] = new Date().toISOString().slice(0, 10)
+
+  const { data } = await tmdb.get('/discover/movie', { params })
+
+  return {
+    results: data.results.map(toMovieCard),
+    totalResults: data.total_results,
+    totalPages: Math.min(data.total_pages, MAX_PAGES),
+  }
 }

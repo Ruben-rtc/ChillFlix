@@ -1,9 +1,11 @@
-# Publie le site sur GitHub Pages à chaque push sur main (livraison de fin de sprint)
+# Publie le site sur GitHub Pages à chaque push sur develop (après chaque PR mergée)
 name: Déployer sur GitHub Pages
 
 on:
   push:
-    branches: [main]
+    # develop : c'est la branche par défaut du dépôt, la seule que l'environnement
+    # github-pages autorise à publier
+    branches: [develop]
   workflow_dispatch: # bouton « Run workflow » dans l'onglet Actions, pour lancer à la main
 
 # Droits nécessaires pour publier sur Pages
