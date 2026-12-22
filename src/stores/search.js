@@ -76,10 +76,5 @@ export const useSearchStore = defineStore('search', {
         this.loading = false
       }
     },
-
-    /** Tâche FI4 · Arthur — appelé par « Tout effacer » et « Réinitialiser les filtres » */
-    resetFilters() {
-      // TODO FI4 : retirer genre et année de l'URL (router.push), ce qui relancera la recherche
-    },
   },
 })
