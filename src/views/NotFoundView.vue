@@ -23,6 +23,10 @@ export default {
 }
 
 .not-found__link {
+  align-self: flex-start; /* le lien ne s'étire plus sur toute la largeur */
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px; /* zone cliquable minimale (design.md) */
   color: var(--cf-red-text);
   font-weight: 600;
   text-decoration: underline;

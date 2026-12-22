@@ -54,6 +54,7 @@ export default {
 
 /* Bouton sans habillage du navigateur : seule la croix de 14 px se voit */
 .remove {
+  position: relative; /* sert d'ancre à la zone tactile étendue (::after) */
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -65,11 +66,19 @@ export default {
   cursor: pointer;
 }
 
+/* Zone tactile de 44 px (design.md) : la croix reste petite, mais le doigt a de la place */
+.remove::after {
+  content: '';
+  position: absolute;
+  inset: -11px;
+}
+
 .remove:hover {
   color: var(--cf-text);
 }
 
 .remove:focus-visible {
   outline: 2px solid #fff;
+  outline-offset: 3px;
 }
 </style>
