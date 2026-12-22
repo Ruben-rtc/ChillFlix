@@ -7,6 +7,7 @@
  */
 import { defineStore } from 'pinia'
 import { searchMovies, getPopularMovies, discoverMovies } from '@/api/search'
+import { sortMovies } from '@/utils/sortMovies'
 
 export const useSearchStore = defineStore('search', {
   // STATE : les données partagées (comme data() dans un composant)
@@ -44,12 +45,14 @@ export const useSearchStore = defineStore('search', {
 
       // try : on essaie l'appel ; si une erreur arrive, on passe dans catch
       try {
-        // Avec du texte : recherche par titre (le tri avec texte viendra avec T2).
+        // Avec du texte : recherche par titre, puis tri de la page dans le navigateur (T2).
         // Sans texte, avec un tri ou un filtre : /discover/movie (T1, FI4).
         // Sans rien (page d'accueil) : les films populaires.
         let response
         if (this.query) {
           response = await searchMovies(this.query, this.page)
+          // /search/movie ne sait pas trier : on trie nous-mêmes les films reçus
+          response.results = sortMovies(response.results, this.sort)
         } else if (this.sort || this.genre || this.year) {
           response = await discoverMovies({
             genre: this.genre,
